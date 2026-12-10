@@ -1,0 +1,13 @@
+exclude = [
+  ".*%7B.*%7D.*", # Python f-strings
+  'git\+https://.*', # Can be removed once squidfunk/mike is replaced by Zensical's built-in versioning
+  'https://github\.com/\$', # Shell/GH-Actions-expression placeholder in a URL (e.g. a $VAR or a templated repository expression), not a real URL
+  '^https://token\.actions\.githubusercontent\.com', # GitHub's OIDC issuer, which federated-credential setup names, not a page
+]
+# Files of patterns, which lychee would otherwise read as links: prek.toml's
+# lychee hook passes regex-escaped URLs such as `https://github\.com/...`
+exclude_path = [
+  ".config/lychee.toml",
+  ".config/prek.toml",
+  ".config/typos.toml",
+]

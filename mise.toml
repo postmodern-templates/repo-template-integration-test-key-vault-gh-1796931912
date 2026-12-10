@@ -1,0 +1,81 @@
+min_version = "2026.8.13"
+
+[hooks]
+postinstall = [
+  "{% set is_in_ci = get_env(name='CI', default='') %}{% if is_in_ci %}echo 'Not setting up git hooks as mise is running in CI!'{% else %}prek install -f -c .config/prek.toml{% endif %}",
+]
+
+[env]
+# Keep tool caches under .cache/ instead of the repo root.
+PYTHONPYCACHEPREFIX = ".cache/pycache"
+RUMDL_CACHE_DIR = ".cache/rumdl"
+
+[tasks.copier-update]
+# Runs the newest Copier, not the one pinned below: only the template version being
+# updated to knows the Copier it needs (_min_copier_version), so the pin from this
+# project's current version can fall short of it. jinja2-shell-extension, which the
+# template's copier.yml loads, is unpinned for the same reason: a newer template can
+# need a newer extension. `@latest` and --refresh make uvx resolve both afresh instead
+# of reusing a cached environment.
+run = "uvx --refresh --from copier@latest --with jinja2-shell-extension copier update --answers-file .config/copier-answers.yml --skip-answered --trust"
+
+[tasks.set-lifecycle]
+# Asks only the `lifecycle` question again (--ask overrides --skip-answered for it,
+# with the current value preselected), and --vcs-ref=:current: keeps the installed
+# template version, so no template update comes with it. _min_copier_version covers
+# both flags.
+run = "copier update --answers-file .config/copier-answers.yml --skip-answered --trust --vcs-ref=:current: --ask lifecycle"
+
+[tasks.docs-server]
+run = "zensical serve"
+
+[tasks.renovate-lookup]
+# Runs every Renovate manager over the working tree without pushing or opening
+# anything; the debug log's "packageFiles with updates" entry lists what each one
+# detected. Its tools are task-scoped, so they only install when this task runs.
+env = { LOG_LEVEL = "debug", RENOVATE_PLATFORM = "local", RENOVATE_DRY_RUN = "lookup" }
+run = "renovate"
+
+[tasks.renovate-lookup.tools]
+node = "24.22.0"
+
+[tasks.renovate-lookup.tools."npm:renovate"]
+version = "44.158.1"
+# @yarnpkg/libzip@3.2.2 (a renovate transitive dependency) lost the provenance
+# attestation 3.2.0 had, so mise's trust policy refuses it; remove once
+# https://github.com/yarnpkg/berry/issues/7182 is fixed.
+trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"]
+
+[tasks.sync-repo-settings]
+# Applies .github/settings.yml to the repo with gh-settings, showing the changes and
+# asking before it makes them; `mise x -- gh-settings plan` only shows them. Needs
+# admin access to the repo through `gh auth login`. `raw` hands the terminal to
+# gh-settings for its prompt.
+raw = true
+run = "gh-settings sync"
+
+[tools]
+# Backends
+python = "3.15.0" # Used by copier
+uv = "0.13.1" # Used by pipx tools
+# Tools
+actionlint = "1.7.12"
+"aqua:cli/cli" = "2.102.0"
+"github:noirbizarre/gh-settings" = "0.3.0"
+"github:knope-dev/knope" = "knope/v0.23.0"
+"aqua:crate-ci/typos" = "1.51.1"
+"aqua:j178/prek" = "0.5.5"
+"aqua:owenlamont/ryl" = "0.25.1"
+"aqua:tombi-toml/tombi" = "1.8.4"
+committed = "1.1.11"
+lychee = "0.24.2"
+rumdl = "0.2.79"
+shellcheck = "0.11.0"
+
+[tools."pipx:copier"]
+version = "9.19.1"
+uvx_args = "--with jinja2-shell-extension==2.1.1"
+
+[tools."pipx:zensical"]
+version = "0.0.71"
+uvx_args = "--with git+https://github.com/squidfunk/mike.git@2.2.0+zensical-0.1.0"

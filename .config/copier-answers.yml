@@ -1,0 +1,23 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v0.8.5-9-g3028ac1
+_src_path: https://github.com/postmodern-templates/repo-template
+agent_instructions: true
+author_name: Nate Scherer
+code_coverage: true
+copyright_year: '2026'
+developer_platform: GitHub
+github_org: postmodern-templates
+github_username: natescherer
+license: MIT
+lifecycle: Pre-Alpha
+project_description: Integration Test - NOT FOR PUBLIC USE, safe to delete
+project_initialized: true
+project_name: Integration Test
+project_type: Standard
+project_visibility: Public
+releases: true
+renovate_parent_dependencies: false
+repo_name: repo-template-integration-test-key-vault-gh-1796931912
+repo_setup_actions: Create Repo
+secrets_store: Azure Key Vault
+zensical_target: GitHub Pages
